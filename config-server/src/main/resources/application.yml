@@ -1,0 +1,45 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+
+  security:
+    user:
+      name: ${CONFIG_SERVER_USERNAME:admin}
+      password: ${CONFIG_SERVER_PASSWORD:secret}
+
+  cloud:
+    config:
+      server:
+        git:
+          uri: ${CONFIG_REPO_URI:https://github.com/YOUR_ORG/ecommerce-config-repo}
+          default-label: ${CONFIG_REPO_BRANCH:main}
+          clone-on-start: true
+          force-pull: true
+          # GitHub authentication — use a Personal Access Token (PAT)
+          # For public repos: no auth needed, remove username/password below
+          # For private repos: set these as env vars — never hardcode
+          username: ${GITHUB_USERNAME:}
+          password: ${GITHUB_TOKEN:}
+          # Timeout settings
+          timeout: 10
+          refresh-rate: 30  # Poll GitHub every 30s for changes (optional)
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, refresh, env, configprops
+  endpoint:
+    health:
+      show-details: always
+  info:
+    env:
+      enabled: true
+
+logging:
+  level:
+    org.springframework.cloud.config: DEBUG
+    com.ecommerce: DEBUG
