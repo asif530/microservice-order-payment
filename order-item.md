@@ -62,25 +62,25 @@ Event-driven architecture using Option 2: OrderService publishes an `OrderPlaced
 ### 1. API Gateway
 **Responsibility:** Single entry point for all client requests. Routes traffic, enforces authentication.
 
-| Item | Detail |
-|---|---|
-| Framework | Spring Cloud Gateway |
-| Auth | JWT validation via Spring Security |
-| Rate Limiting | Redis-backed rate limiter |
-| Port | 8080 |
+| Item          | Detail                             |
+|---------------|------------------------------------|
+| Framework     | Spring Cloud Gateway               |
+| Auth          | JWT validation via Spring Security |
+| Rate Limiting | Redis-backed rate limiter          |
+| Port          | 8080                               |
 
 ---
 
 ### 2. Order Service
 **Responsibility:** Orchestrates the order placement flow. The only service with cross-service logic.
 
-| Item | Detail |
-|---|---|
-| Framework | Spring Boot |
-| Sync call | REST to Payment Service (validates payment before event) |
-| Async publish | Kafka producer → `order.placed` topic |
-| Database | PostgreSQL (owns orders table) |
-| Port | 8081 |
+| Item          | Detail                                                   |
+|---------------|----------------------------------------------------------|
+| Framework     | Spring Boot                                              |
+| Sync call     | REST to Payment Service (validates payment before event) |
+| Async publish | Kafka producer → `order.placed` topic                    |
+| Database      | PostgreSQL (owns orders table)                           |
+| Port          | 8081                                                     |
 
 **Order flow:**
 ```
@@ -97,13 +97,13 @@ POST /orders
 ### 3. Payment Service
 **Responsibility:** Charge the customer. Called synchronously by Order Service.
 
-| Item | Detail |
-|---|---|
-| Framework | Spring Boot |
-| Integration | Stripe SDK / PayPal SDK |
-| Database | PostgreSQL (owns payments table) |
-| Exposes | REST API (`POST /payments/charge`) |
-| Port | 8082 |
+| Item        | Detail                             |
+|-------------|------------------------------------|
+| Framework   | Spring Boot                        |
+| Integration | Stripe SDK / PayPal SDK            |
+| Database    | PostgreSQL (owns payments table)   |
+| Exposes     | REST API (`POST /payments/charge`) |
+| Port        | 8082                               |
 
 > Called **synchronously** — this is the gate. If payment fails, no event is published, nothing else happens.
 
@@ -112,13 +112,13 @@ POST /orders
 ### 4. Inventory Service
 **Responsibility:** Deduct stock when an order is placed. Re-add stock if order is cancelled.
 
-| Item | Detail |
-|---|---|
-| Framework | Spring Boot |
+| Item       | Detail                                   |
+|------------|------------------------------------------|
+| Framework  | Spring Boot                              |
 | Listens to | `order.placed`, `order.cancelled` topics |
-| Database | PostgreSQL (owns inventory table) |
-| Publishes | `stock.updated`, `stock.insufficient` |
-| Port | 8083 |
+| Database   | PostgreSQL (owns inventory table)        |
+| Publishes  | `stock.updated`, `stock.insufficient`    |
+| Port       | 8083                                     |
 
 **Idempotency:** Uses `orderId` as idempotency key — processing the same event twice won't double-deduct.
 
@@ -127,79 +127,79 @@ POST /orders
 ### 5. Shipping Service
 **Responsibility:** Create a shipment and assign a courier when an order is confirmed.
 
-| Item | Detail |
-|---|---|
-| Framework | Spring Boot |
-| Listens to | `order.placed` topic |
+| Item        | Detail                            |
+|-------------|-----------------------------------|
+| Framework   | Spring Boot                       |
+| Listens to  | `order.placed` topic              |
 | Integration | FedEx / DHL API (or mock for dev) |
-| Database | PostgreSQL (owns shipments table) |
-| Port | 8084 |
+| Database    | PostgreSQL (owns shipments table) |
+| Port        | 8084                              |
 
 ---
 
 ### 6. Notification Service
 **Responsibility:** Send confirmation emails (and optional SMS) to the customer.
 
-| Item | Detail |
-|---|---|
-| Framework | Spring Boot |
-| Listens to | `order.placed`, `payment.failed`, `stock.insufficient` |
-| Integration | SendGrid (email), Twilio (SMS, optional) |
-| Database | None (stateless) |
-| Port | 8085 |
+| Item        | Detail                                                 |
+|-------------|--------------------------------------------------------|
+| Framework   | Spring Boot                                            |
+| Listens to  | `order.placed`, `payment.failed`, `stock.insufficient` |
+| Integration | SendGrid (email), Twilio (SMS, optional)               |
+| Database    | None (stateless)                                       |
+| Port        | 8085                                                   |
 
 ---
 
 ### 7. Product Service
 **Responsibility:** Manage product catalog, pricing, and categories. Read-heavy, heavily cached.
 
-| Item | Detail |
-|---|---|
-| Framework | Spring Boot |
-| Database | PostgreSQL |
-| Cache | Redis (product details, pricing) |
-| Port | 8086 |
+| Item      | Detail                           |
+|-----------|----------------------------------|
+| Framework | Spring Boot                      |
+| Database  | PostgreSQL                       |
+| Cache     | Redis (product details, pricing) |
+| Port      | 8086                             |
 
 ---
 
 ### 8. Service Discovery — Eureka Server
 **Responsibility:** All services register here. Others discover each other by service name, not hardcoded URLs.
 
-| Item | Detail |
-|---|---|
+| Item      | Detail                      |
+|-----------|-----------------------------|
 | Framework | Spring Cloud Netflix Eureka |
-| Port | 8761 |
+| Port      | 8761                        |
 
 ---
 
 ### 9. Config Server
 **Responsibility:** Centralized configuration for all services. No hardcoded configs in any service.
 
-| Item | Detail |
-|---|---|
-| Framework | Spring Cloud Config Server |
-| Backend | Git repository (stores `application.yml` per service) |
-| Port | 8888 |
+| Item      | Detail                                                |
+|-----------|-------------------------------------------------------|
+| Framework | Spring Cloud Config Server                            |
+| Backend   | Git repository (stores `application.yml` per service) |
+| Port      | 8888                                                  |
 
 ---
 
 ## Technology Stack
 
 ### Core
-| Layer | Technology |
-|---|---|
-| Language | Java 21 |
-| Framework | Spring Boot 3.x |
-| Build Tool | Maven or Gradle |
+| Layer             | Technology                  |
+|-------------------|-----------------------------|
+| Language          | Java 21                     |
+| Framework         | Spring Boot 3.x             |
+| Build Tool        | Maven or Gradle             |
 | Service Discovery | Spring Cloud Netflix Eureka |
-| API Gateway | Spring Cloud Gateway |
-| Config Management | Spring Cloud Config |
+| API Gateway       | Spring Cloud Gateway        |
+| Config Management | Spring Cloud Config         |
 
 ### Messaging
-| Layer | Technology |
-|---|---|
-| Message Broker | Apache Kafka |
-| Kafka Client | Spring Kafka |
+| Layer           | Technology                                          |
+|-----------------|-----------------------------------------------------|
+| Message Broker  | Apache Kafka                                        |
+| Kafka Client    | Spring Kafka                                        |
 | Schema Registry | Confluent Schema Registry (Avro schemas for events) |
 
 ### Data

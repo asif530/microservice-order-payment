@@ -1,5 +1,8 @@
 package com.ecommerce.payment.client;
 
+import com.ecommerce.payment.gateway.ChargeProcessor;
+import com.ecommerce.payment.gateway.PaymentGateway;
+import com.ecommerce.payment.gateway.RefundProcessor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -9,12 +12,8 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-/**
- * HTTP client for the external mock payment vendor.
- * Wraps RestClient and handles vendor-specific error translation.
- */
 @Component
-public class PaymentVendorClient {
+public class PaymentVendorClient implements PaymentGateway, ChargeProcessor, RefundProcessor {
 
     private static final Logger log = LoggerFactory.getLogger(PaymentVendorClient.class);
 

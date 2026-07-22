@@ -1,5 +1,7 @@
 package com.ecommerce.payment.config;
 
+import com.ecommerce.payment.client.PaymentVendorClient;
+import com.ecommerce.payment.gateway.PaymentGateway;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,5 +34,10 @@ public class RestClientConfig {
                 .defaultHeader("Content-Type", "application/json")
                 .defaultHeader("Accept", "application/json")
                 .build();
+    }
+
+    @Bean
+    public PaymentGateway paymentGateway(PaymentVendorClient vendorClient) {
+        return vendorClient;
     }
 }
